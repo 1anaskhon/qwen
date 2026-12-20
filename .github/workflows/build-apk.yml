@@ -3,8 +3,6 @@ name: Build Android APK
 on:
   push:
     branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
@@ -24,18 +22,26 @@ jobs:
       uses: actions/setup-java@v4
       with:
         distribution: 'temurin'
-        java-version: '17'
+        java-version: '20'
 
     - name: Install Capacitor
       run: |
         npm init -y
         npm install @capacitor/core @capacitor/cli @capacitor/android
 
+    - name: Copy files to www folder
+      run: |
+        mkdir -p www
+        cp index.html style.css app.js lessons.js manifest.json service-worker.js www/
+
     - name: Initialize Capacitor
-      run: npx cap init ALGORA com.algora.python --web-dir=.
+      run: npx cap init ALGORA com.algora.python --web-dir=www
 
     - name: Add Android platform
       run: npx cap add android
+
+    - name: Sync web assets
+      run: npx cap sync android
 
     - name: Build APK
       run: |
@@ -48,4 +54,4 @@ jobs:
       with:
         name: ALGORA-APK
         path: android/app/build/outputs/apk/debug/app-debug.apk
-        retention-days: 7
+        retention-days: 14
